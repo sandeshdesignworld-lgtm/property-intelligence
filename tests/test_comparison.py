@@ -40,6 +40,45 @@ class TestNormalComparison(unittest.TestCase):
             self.assertIn(k, r)
 
 
+class TestFiveSections(unittest.TestCase):
+    FIVE = {"facts", "calculations", "assumptions", "recommendations", "warnings"}
+
+    def test_normal_has_all_five(self):
+        r = cmp.compare([P("A", carpet=500, price=5000000),
+                         P("B", carpet=600, price=6000000)])
+        self.assertTrue(self.FIVE.issubset(r))
+        # Existing keys preserved.
+        for k in ("rankings", "differences", "preferences", "properties"):
+            self.assertIn(k, r)
+
+    def test_single_bad_but_valid_record(self):
+        # Carpet larger than built-up is valid input but flagged.
+        r = cmp.compare([P("A", carpet=600, builtup=500), P("B", carpet=500, builtup=600)])
+        self.assertTrue(self.FIVE.issubset(r))
+
+    def test_missing_optional_values(self):
+        r = cmp.compare([P("A", carpet=500), P("B", carpet=600)])  # no price
+        self.assertTrue(self.FIVE.issubset(r))
+
+    def test_facts_echo_inputs(self):
+        prefs = {"max_budget": 9000000, "bhk": "2BHK"}
+        r = cmp.compare([P("A", carpet=500, price=5000000),
+                         P("B", carpet=600, price=6000000)], prefs)
+        self.assertEqual(r["facts"]["property_ids"], ["A", "B"])
+        self.assertEqual(r["facts"]["property_count"], 2)
+        self.assertEqual(r["facts"]["preferences"], prefs)  # echoed unchanged
+
+    def test_facts_preferences_none(self):
+        r = cmp.compare([P("A", carpet=500), P("B", carpet=600)])
+        self.assertEqual(r["facts"]["preferences"], "none supplied")
+
+    def test_assumptions_prefixed_and_deduped(self):
+        r = cmp.compare([P("A", carpet=500), P("B", carpet=600)])
+        self.assertTrue(all(a.startswith("A: ") or a.startswith("B: ")
+                            for a in r["assumptions"]))
+        self.assertEqual(len(r["assumptions"]), len(set(r["assumptions"])))
+
+
 class TestMixedUnits(unittest.TestCase):
     def test_sqm_and_sqft(self):
         props = [P("A", carpet=500, unit="sqft", price=5000000),

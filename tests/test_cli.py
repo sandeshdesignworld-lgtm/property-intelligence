@@ -101,6 +101,15 @@ class TestErrorHandling(unittest.TestCase):
             run(["furniture", "--item-length", "7"])  # --mode is required
 
 
+class TestVersion(unittest.TestCase):
+    def test_version_flag_prints_0_1_0(self):
+        out = io.StringIO()
+        with self.assertRaises(SystemExit) as ctx, contextlib.redirect_stdout(out):
+            cli.main(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("0.1.0", out.getvalue())
+
+
 class TestModuleEntryPoint(unittest.TestCase):
     def test_dash_m_version(self):
         env = dict(os.environ)
@@ -109,7 +118,7 @@ class TestModuleEntryPoint(unittest.TestCase):
             [sys.executable, "-m", "space_intel.cli", "--version"],
             capture_output=True, text=True, env=env)
         self.assertEqual(proc.returncode, 0)
-        self.assertIn("space_intel", (proc.stdout + proc.stderr))
+        self.assertIn("space_intel 0.1.0", (proc.stdout + proc.stderr))
 
 
 if __name__ == "__main__":

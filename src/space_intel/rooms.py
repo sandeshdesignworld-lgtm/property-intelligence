@@ -196,6 +196,15 @@ def analyse_rooms(rooms, thresholds=None):
             warnings.append(f"{rid}: {w}")
 
     return {
+        "facts": {
+            "room_count": len(results),
+            "rooms": [
+                {"id": r.get("id"), "name": r.get("name"),
+                 "length": r.get("length"), "width": r.get("width"),
+                 "height": r.get("height"), "unit": r.get("unit")}
+                for r in rooms
+            ],
+        },
         "rooms": results,
         "calculations": {
             "room_count": len(results),

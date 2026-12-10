@@ -72,7 +72,7 @@ def _metrics(record):
         "carpet_to_super_builtup": ratios.get("carpet_to_super_builtup"),
         "carpet_to_advertised": ratios.get("carpet_to_advertised"),
     }
-    return metrics, result["warnings"]
+    return metrics, result["warnings"], result["assumptions"]
 
 
 def _rank(pairs, descending):
@@ -105,6 +105,7 @@ def compare(properties, preferences=None):
         raise v.ValidationError("At least two properties are needed to compare.")
 
     warnings = []
+    assumptions = []
     props = []
     seen = set()
     for i, record in enumerate(properties):
@@ -115,12 +116,16 @@ def compare(properties, preferences=None):
             raise v.ValidationError(f"Duplicate property ID '{pid}'.")
         seen.add(pid)
         try:
-            metrics, prop_warnings = _metrics(record)
+            metrics, prop_warnings, prop_assumptions = _metrics(record)
         except v.ValidationError as exc:
             raise v.ValidationError(f"Property '{pid}': {exc}") from None
         config = record.get("config")
         for w in prop_warnings:
             warnings.append(f"{pid}: {w}")
+        for a in prop_assumptions:  # collect per-property assumptions, de-duplicated
+            prefixed = f"{pid}: {a}"
+            if prefixed not in assumptions:
+                assumptions.append(prefixed)
         props.append({"id": pid, "config": config, "metrics": metrics})
 
     # --- Rankings (one dimension each; like-for-like only) -------------------
@@ -225,6 +230,11 @@ def compare(properties, preferences=None):
         )
 
     return {
+        "facts": {
+            "property_count": len(props),
+            "property_ids": [p["id"] for p in props],
+            "preferences": preferences if preferences else "none supplied",
+        },
         "properties": props,
         "rankings": rankings,
         "differences": differences,
@@ -232,6 +242,7 @@ def compare(properties, preferences=None):
                         "per_criterion": per_criterion},
         "calculations": {"property_count": len(props),
                          "pair_count": len(differences)},
+        "assumptions": assumptions,
         "warnings": warnings,
         "recommendations": recommendations,
     }

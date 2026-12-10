@@ -120,6 +120,33 @@ class TestMultipleRooms(unittest.TestCase):
             rooms.analyse_rooms([])
 
 
+class TestFiveSections(unittest.TestCase):
+    FIVE = {"facts", "calculations", "assumptions", "recommendations", "warnings"}
+
+    def test_normal_has_all_five(self):
+        r = rooms.analyse_rooms([{"id": "R1", "length": 10, "width": 10, "unit": "ft"}])
+        self.assertTrue(self.FIVE.issubset(r))
+        self.assertIn("rooms", r)  # existing key preserved
+
+    def test_single_bad_but_valid_record(self):
+        # Elongated room is valid but notable.
+        r = rooms.analyse_rooms([{"id": "R1", "length": 30, "width": 6, "unit": "ft"}])
+        self.assertTrue(self.FIVE.issubset(r))
+
+    def test_missing_optional_values(self):
+        r = rooms.analyse_rooms([{"id": "R1", "length": 10, "width": 10, "unit": "ft"}])  # no height/name
+        self.assertTrue(self.FIVE.issubset(r))
+        self.assertIsNone(r["facts"]["rooms"][0]["height"])
+
+    def test_facts_echo_inputs(self):
+        r = rooms.analyse_rooms([
+            {"id": "R1", "name": "Master", "length": 12, "width": 10, "height": 10, "unit": "ft"}])
+        f = r["facts"]["rooms"][0]
+        self.assertEqual(f, {"id": "R1", "name": "Master", "length": 12,
+                             "width": 10, "height": 10, "unit": "ft"})
+        self.assertEqual(r["facts"]["room_count"], 1)
+
+
 class TestSyntheticDataset(unittest.TestCase):
     def test_dataset_loads_and_analyses(self):
         data = dl.load_rooms()
