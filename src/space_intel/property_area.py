@@ -41,6 +41,10 @@ _LABELS = {
     "advertised": "advertised area",
 }
 
+_LOADING_BASIS = (
+    "extra area paid for beyond carpet, as a percentage of carpet"
+)
+
 _VERIFY_NOTE = (
     "'Carpet area' can be a statutory/legal term whose definition may differ "
     "from the clear internal room floor area and may vary by jurisdiction. "
@@ -135,7 +139,7 @@ def analyse_property(data):
         recommendations.append(f"Provide {_LABELS[field]} to include it in the analysis.")
 
     # --- 2. Ratio analysis (carpet vs each larger measure) -------------------
-    ratios, ratio_percent, differences = {}, {}, {}
+    ratios, ratio_percent, differences, loading_percent = {}, {}, {}, {}
     if "carpet" in sqft:
         carpet = sqft["carpet"]
         for other in ("builtup", "super_builtup", "advertised"):
@@ -148,9 +152,19 @@ def analyse_property(data):
             ratios[key] = ratio
             ratio_percent[key] = ratio * 100
             differences[f"{other}_minus_carpet_sqft"] = sqft[other] - carpet
+            # Loading: how much more area than carpet you pay for, as a % of
+            # carpet. Computed only when both this measure and carpet exist.
+            # Full precision kept; this is never called "wasted".
+            load = _divide((sqft[other] - carpet) * 100.0, carpet,
+                           f"{other} loading percent", warnings)
+            if load is not None:
+                loading_percent[f"{other}_loading_pct"] = {
+                    "value": load, "basis": _LOADING_BASIS,
+                }
     calculations["ratios"] = ratios
     calculations["ratios_percent"] = ratio_percent
     calculations["area_differences_sqft"] = differences
+    calculations["loading_percent"] = loading_percent
     if ratios:
         recommendations.append(
             "Ratios show how carpet area compares with larger measures. The "

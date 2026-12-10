@@ -1,7 +1,7 @@
 # Furniture dimensions
 
 Typical furniture sizes (Indian residential), used by the synthetic catalogue
-in `data/furniture_catalog.json` and the furniture module. All values are
+in `src/space_intel/data/furniture_catalog.json` and the furniture module. All values are
 **synthetic / illustrative**, not authoritative; users may override any item's
 dimensions.
 

@@ -11,8 +11,10 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from space_intel import cli  # noqa: E402
+from space_intel import __version__  # noqa: E402
 
 _SRC = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "src"))
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
 def run(argv):
@@ -102,12 +104,12 @@ class TestErrorHandling(unittest.TestCase):
 
 
 class TestVersion(unittest.TestCase):
-    def test_version_flag_prints_0_1_0(self):
+    def test_version_flag_prints_version(self):
         out = io.StringIO()
         with self.assertRaises(SystemExit) as ctx, contextlib.redirect_stdout(out):
             cli.main(["--version"])
         self.assertEqual(ctx.exception.code, 0)
-        self.assertIn("0.1.0", out.getvalue())
+        self.assertIn(__version__, out.getvalue())
 
 
 class TestModuleEntryPoint(unittest.TestCase):
@@ -118,7 +120,44 @@ class TestModuleEntryPoint(unittest.TestCase):
             [sys.executable, "-m", "space_intel.cli", "--version"],
             capture_output=True, text=True, env=env)
         self.assertEqual(proc.returncode, 0)
-        self.assertIn("space_intel 0.1.0", (proc.stdout + proc.stderr))
+        self.assertIn(f"space_intel {__version__}", (proc.stdout + proc.stderr))
+
+
+class TestConsoleScript(unittest.TestCase):
+    def test_entry_point_target_callable(self):
+        # The console script "space-intel" points at space_intel.cli:main.
+        self.assertTrue(callable(cli.main))
+
+    def test_entry_point_declared_in_pyproject(self):
+        # The declared target must match the callable above.
+        with open(os.path.join(_ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("space-intel = \"space_intel.cli:main\"", text)
+
+
+class TestSummary(unittest.TestCase):
+    def test_area_text_has_summary_at_top(self):
+        code, out, _ = run(["area", "--carpet", "650", "--super", "950",
+                            "--advertised", "950", "--price", "8500000"])
+        self.assertEqual(code, 0)
+        self.assertIn("=== SUMMARY ===", out)
+        # Summary appears before the five standard sections.
+        self.assertLess(out.index("=== SUMMARY ==="), out.index("=== FACTS ==="))
+
+    def test_summary_absent_from_json_but_loading_present(self):
+        code, out, _ = run(["area", "--carpet", "650", "--advertised", "950",
+                            "--price", "8500000", "--json"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("SUMMARY", out)
+        data = json.loads(out)
+        self.assertIn("loading_percent", data["calculations"])
+        self.assertIn("advertised_loading_pct", data["calculations"]["loading_percent"])
+
+    def test_no_summary_when_no_such_values(self):
+        # Budget output has no ratios/pricing/loading, so no SUMMARY block.
+        code, out, _ = run(["budget", "--total", "1000000", "--carpet", "500"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("=== SUMMARY ===", out)
 
 
 if __name__ == "__main__":

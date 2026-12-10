@@ -1,7 +1,7 @@
 """Synthetic dataset loading (Stage 3).
 
 Responsibility: load the three bundled synthetic JSON datasets (properties,
-rooms, furniture) from the project ``data/`` folder, validate their structure
+rooms, furniture) from the packaged ``space_intel/data/`` folder, validate their structure
 and unique IDs, and return plain lists of records. Reads local bundled files
 only — no network, no private data, no external services.
 
@@ -19,9 +19,9 @@ import os
 
 from . import validation as v
 
-_DATA_DIR = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "data")
-)
+# Datasets ship inside the package (space_intel/data/), so they are found the
+# same way whether running from a source checkout or an installed wheel.
+_DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 
 DATASETS = {
     "properties": "sample_properties.json",

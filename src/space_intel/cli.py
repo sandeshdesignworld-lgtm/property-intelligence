@@ -16,6 +16,7 @@ errors print one line to stderr and exit non-zero (no tracebacks).
 
 import argparse
 import json
+import math
 import sys
 
 from . import __version__
@@ -43,8 +44,60 @@ def _round_display(value):
     return value
 
 
+def _finite_num(value):
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value))
+
+
+def _summary_lines(result):
+    """Build 2-4 plain-English headline lines from values that exist.
+
+    Text output only (never the JSON). Lines whose inputs are missing are
+    skipped, so this stays empty for results that have no such figures.
+    """
+    calc = result.get("calculations")
+    if not isinstance(calc, dict):
+        return []
+    lines = []
+
+    ratios = calc.get("ratios") or {}
+    for key, label in (("carpet_to_advertised", "advertised area"),
+                       ("carpet_to_super_builtup", "super built-up area")):
+        if _finite_num(ratios.get(key)):
+            lines.append(f"Carpet area is about {ratios[key] * 100:.1f}% "
+                         f"of {label}.")
+            break
+
+    pricing = calc.get("pricing") or {}
+    ppsf = pricing.get("price_per_carpet_sqft")
+    if isinstance(ppsf, dict) and _finite_num(ppsf.get("value")):
+        lines.append(f"Price works out to about INR {ppsf['value']:,.0f} "
+                     f"per carpet sq ft.")
+
+    loading = calc.get("loading_percent") or {}
+    for key, label in (("super_builtup_loading_pct", "super built-up"),
+                       ("advertised_loading_pct", "advertised"),
+                       ("builtup_loading_pct", "built-up")):
+        entry = loading.get(key)
+        if isinstance(entry, dict) and _finite_num(entry.get("value")):
+            lines.append(
+                f"You are paying for about {entry['value']:.1f}% more area "
+                f"than carpet on the {label} figure (walls, balconies and "
+                f"shared amenities, not wasted space)."
+            )
+            break
+
+    return lines[:4]
+
+
 def _render_text(result):
     out = []
+    summary = _summary_lines(result)
+    if summary:
+        out.append("=== SUMMARY ===")
+        for line in summary:
+            out.append(f"  - {line}")
+        out.append("")
     for section in _SECTIONS:
         out.append(f"=== {section.upper()} ===")
         value = result.get(section)

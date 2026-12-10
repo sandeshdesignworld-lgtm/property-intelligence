@@ -98,6 +98,42 @@ class TestInvalidInputs(unittest.TestCase):
                                  "price": {"amount": 1000, "currency": "USD"}})
 
 
+class TestLoadingPercent(unittest.TestCase):
+    def test_loading_full_precision(self):
+        r = pa.analyse_property({"carpet": 450, "builtup": 560,
+                                 "super_builtup": 650, "advertised": 700})
+        lp = r["calculations"]["loading_percent"]
+        # (560-450)/450*100, kept at full precision (not pre-rounded).
+        self.assertAlmostEqual(lp["builtup_loading_pct"]["value"],
+                               (560 - 450) / 450 * 100, places=9)
+        self.assertAlmostEqual(lp["super_builtup_loading_pct"]["value"],
+                               (650 - 450) / 450 * 100, places=9)
+        self.assertAlmostEqual(lp["advertised_loading_pct"]["value"],
+                               (700 - 450) / 450 * 100, places=9)
+        val = lp["builtup_loading_pct"]["value"]
+        self.assertNotEqual(val, round(val, 2))
+
+    def test_loading_basis_labelled_and_never_wasted(self):
+        r = pa.analyse_property({"carpet": 450, "builtup": 560})
+        basis = r["calculations"]["loading_percent"]["builtup_loading_pct"]["basis"]
+        self.assertIn("extra area paid for beyond carpet", basis)
+        self.assertNotIn("wast", basis.lower())
+
+    def test_loading_only_when_both_values_exist(self):
+        # Carpet + built-up only: just the built-up loading key.
+        r = pa.analyse_property({"carpet": 450, "builtup": 560})
+        lp = r["calculations"]["loading_percent"]
+        self.assertEqual(set(lp), {"builtup_loading_pct"})
+
+    def test_no_loading_without_carpet(self):
+        r = pa.analyse_property({"builtup": 560, "super_builtup": 650})
+        self.assertEqual(r["calculations"]["loading_percent"], {})
+
+    def test_no_loading_when_only_carpet(self):
+        r = pa.analyse_property({"carpet": 450})
+        self.assertEqual(r["calculations"]["loading_percent"], {})
+
+
 class TestInconsistentAreas(unittest.TestCase):
     def test_carpet_bigger_than_builtup_flagged(self):
         r = pa.analyse_property({"carpet": 600, "builtup": 500})

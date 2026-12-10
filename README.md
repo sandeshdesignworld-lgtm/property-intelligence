@@ -34,9 +34,29 @@ from: **facts** (what you provided), **calculations** (maths derived from them),
   3.15; the code uses no features newer than 3.8, so it should work on 3.8+
   (not yet verified below 3.12).
 
+## Installing it (optional)
+
+Nothing needs installing to run the tool (see *Running it* below). To put a
+`space-intel` command on your PATH, install the package from the project root:
+
+```
+pip install .
+```
+
+and then run it from anywhere:
+
+```
+space-intel <command> ...
+```
+
+Use `pip install -e .` for an editable (development) install. Installing pulls
+in **no third-party dependencies** — it only wires up the command. The bundled
+synthetic datasets ship inside the package, so the dataset shortcuts (`compare`
+with no `--input`, and `furniture --dataset`) work from any install.
+
 ## Running it
 
-From the project root:
+Without installing, from the project root:
 
 ```
 python -m space_intel.cli <command> ...
@@ -45,9 +65,13 @@ python -m space_intel.cli <command> ...
 (If `space_intel` is not found, put the source on the path first:
 `set PYTHONPATH=src` on Windows, or `export PYTHONPATH=src` on macOS/Linux.)
 
-Default output is readable text with the five sections. Add `--json` for the
-full-precision JSON. Every subcommand has `--help` with an example, and
-`--version` prints the version.
+After `pip install .`, the same commands are available as `space-intel <command> ...`.
+
+Default output is readable text with the five sections (and, when the result
+has headline figures such as price per carpet sq ft or a loading percentage, a
+short plain-English **SUMMARY** at the very top). Add `--json` for the
+full-precision JSON (the SUMMARY is text-only and never appears in JSON). Every
+subcommand has `--help` with an example, and `--version` prints the version.
 
 ### Worked examples
 
@@ -62,11 +86,20 @@ allocations are reformatted into a table for readability. Run any command with
 python -m space_intel.cli area --carpet 650 --builtup 800 --super 950 --advertised 950 --price 8500000
 ```
 ```
+=== SUMMARY ===
+  - Carpet area is about 68.4% of advertised area.
+  - Price works out to about INR 13,077 per carpet sq ft.
+  - You are paying for about 46.2% more area than carpet on the super built-up figure (walls, balconies and shared amenities, not wasted space).
 === CALCULATIONS ===
 {
   "areas_sqft": { "carpet": 650.0, "builtup": 800.0, "super_builtup": 950.0, "advertised": 950.0 },
   "areas_sqm": { "carpet": 60.39, "builtup": 74.32, "super_builtup": 88.26, "advertised": 88.26 },
   "ratios": { "carpet_to_builtup": 0.81, "carpet_to_super_builtup": 0.68, "carpet_to_advertised": 0.68 },
+  "loading_percent": {
+    "builtup_loading_pct":       { "value": 23.08, "basis": "extra area paid for beyond carpet, as a percentage of carpet" },
+    "super_builtup_loading_pct": { "value": 46.15, "basis": "extra area paid for beyond carpet, as a percentage of carpet" },
+    "advertised_loading_pct":    { "value": 46.15, "basis": "extra area paid for beyond carpet, as a percentage of carpet" }
+  },
   "pricing": {
     "price_per_carpet_sqft": { "value": 13076.92, "basis": "INR per carpet sq ft" },
     "price_per_carpet_sqm":  { "value": 140758.83, "basis": "INR per carpet sq m" },
@@ -175,6 +208,7 @@ property-interior-intelligence/
   SKILL.md                 Guidance for an AI agent using this skill
   README.md                This file
   LICENSE                  MIT
+  pyproject.toml           Packaging metadata (pip install, console script)
   agents/openai.yaml       Agent metadata (mirrors SKILL.md)
   src/space_intel/
     units.py               ft/m/in and sqft/sqm conversions, display rounding
@@ -186,8 +220,8 @@ property-interior-intelligence/
     furniture.py           Footprint + rotation-aware fit screening
     budget.py              Interior budget allocation
     cli.py                 argparse command-line interface
+    data/                  Bundled synthetic datasets (all fictional)
   references/              Domain notes (terminology, rules, dimensions, budget)
-  data/                    Bundled synthetic datasets (all fictional)
   tests/                   unittest suite
 ```
 
@@ -196,12 +230,12 @@ property-interior-intelligence/
 All records are **fictional** and for testing/demos only — no real listings or
 people:
 
-- `data/sample_properties.json` — 20 properties (1–4 BHK, in sqft and sqm,
-  including a few intentionally incomplete-but-valid records).
-- `data/sample_rooms.json` — 20 rooms across the six room types, in feet and
-  metres.
-- `data/furniture_catalog.json` — 30 furniture items across eight categories,
-  each flagged `"synthetic": true`, with illustrative prices.
+- `src/space_intel/data/sample_properties.json` — 20 properties (1–4 BHK, in
+  sqft and sqm, including a few intentionally incomplete-but-valid records).
+- `src/space_intel/data/sample_rooms.json` — 20 rooms across the six room
+  types, in feet and metres.
+- `src/space_intel/data/furniture_catalog.json` — 30 furniture items across
+  eight categories, each flagged `"synthetic": true`, with illustrative prices.
 
 ## Running the tests
 

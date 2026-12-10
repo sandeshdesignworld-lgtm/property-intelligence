@@ -6,6 +6,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+
 # Virtual environments
 .venv/
 venv/
@@ -20,8 +25,8 @@ ENV/
 secrets.*
 
 # Private property data (keep synthetic/sample data only)
-data/private/
-data/*.private.json
+src/space_intel/data/private/
+src/space_intel/data/*.private.json
 *.local.json
 
 # OS / editor

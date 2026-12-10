@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "property-interior-intelligence"
+dynamic = ["version"]
+description = "Deterministic, explainable analysis of Indian residential properties and interior spaces (standard library only, INR)."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Property & Interior Space Intelligence contributors" }]
+keywords = ["real-estate", "interior-design", "carpet-area", "india", "rera"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Utilities",
+]
+# No third-party runtime dependencies: standard library only.
+dependencies = []
+
+[project.scripts]
+space-intel = "space_intel.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "space_intel.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Ship the bundled synthetic datasets inside the package.
+space_intel = ["data/*.json"]
