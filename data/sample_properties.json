@@ -1,0 +1,214 @@
+[
+ {
+  "id": "PROP-001",
+  "config": "1BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 450,
+  "builtup": 562,
+  "super_builtup": 643,
+  "advertised": 653,
+  "price": 2925000
+ },
+ {
+  "id": "PROP-002",
+  "config": "2BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 657,
+  "builtup": 821,
+  "super_builtup": 939,
+  "advertised": 939,
+  "price": 4730400
+ },
+ {
+  "id": "PROP-003",
+  "config": "3BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1064,
+  "builtup": 1330,
+  "super_builtup": 1520,
+  "price": 8512000
+ },
+ {
+  "id": "PROP-004",
+  "config": "4BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1571,
+  "builtup": 1964,
+  "super_builtup": 2244,
+  "advertised": 2254,
+  "price": 14139000
+ },
+ {
+  "id": "PROP-005",
+  "config": "1BHK",
+  "unit": "sqm",
+  "currency": "INR",
+  "carpet": 44.4,
+  "builtup": 55.6,
+  "super_builtup": 63.5,
+  "advertised": 63.5,
+  "price": 5258000
+ },
+ {
+  "id": "PROP-006",
+  "config": "2BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 685,
+  "builtup": 856,
+  "super_builtup": 979,
+  "advertised": 979,
+  "price": 9590000
+ },
+ {
+  "id": "PROP-007",
+  "config": "3BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1092,
+  "super_builtup": 1560,
+  "advertised": 1570,
+  "price": 7098000
+ },
+ {
+  "id": "PROP-008",
+  "config": "4BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1599,
+  "builtup": 1999,
+  "super_builtup": 2284,
+  "advertised": 2284,
+  "price": 11512800
+ },
+ {
+  "id": "PROP-009",
+  "config": "1BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 506,
+  "builtup": 632,
+  "super_builtup": 723,
+  "advertised": 723,
+  "price": 4048000
+ },
+ {
+  "id": "PROP-010",
+  "config": "2BHK",
+  "unit": "sqm",
+  "carpet": 60.7,
+  "builtup": 75.8,
+  "super_builtup": 86.7,
+  "advertised": 87.6
+ },
+ {
+  "id": "PROP-011",
+  "config": "3BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1060,
+  "builtup": 1325,
+  "super_builtup": 1514,
+  "advertised": 1514,
+  "price": 11660000
+ },
+ {
+  "id": "PROP-012",
+  "config": "4BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1567,
+  "builtup": 1959,
+  "super_builtup": 2239,
+  "advertised": 2239,
+  "price": 21938000
+ },
+ {
+  "id": "PROP-013",
+  "config": "1BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 474,
+  "builtup": 592,
+  "super_builtup": 677,
+  "advertised": 687,
+  "price": 3081000
+ },
+ {
+  "id": "PROP-014",
+  "config": "2BHK",
+  "unit": "sqft",
+  "carpet": 681,
+  "super_builtup": 973
+ },
+ {
+  "id": "PROP-015",
+  "config": "3BHK",
+  "unit": "sqm",
+  "currency": "INR",
+  "carpet": 101.1,
+  "builtup": 126.3,
+  "super_builtup": 144.4,
+  "advertised": 144.4,
+  "price": 8704000
+ },
+ {
+  "id": "PROP-016",
+  "config": "4BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1595,
+  "builtup": 1994,
+  "super_builtup": 2279,
+  "advertised": 2289,
+  "price": 14355000
+ },
+ {
+  "id": "PROP-017",
+  "config": "1BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 502,
+  "builtup": 628,
+  "super_builtup": 717,
+  "advertised": 717,
+  "price": 5522000
+ },
+ {
+  "id": "PROP-018",
+  "config": "2BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 709,
+  "builtup": 886,
+  "super_builtup": 1013,
+  "advertised": 1013,
+  "price": 9926000
+ },
+ {
+  "id": "PROP-019",
+  "config": "3BHK",
+  "unit": "sqft",
+  "currency": "INR",
+  "carpet": 1056,
+  "builtup": 1320,
+  "super_builtup": 1509,
+  "advertised": 1519,
+  "price": 6864000
+ },
+ {
+  "id": "PROP-020",
+  "config": "4BHK",
+  "unit": "sqm",
+  "currency": "INR",
+  "carpet": 145.2,
+  "builtup": 181.5,
+  "super_builtup": 207.5,
+  "advertised": 207.5,
+  "price": 11253600
+ }
+]

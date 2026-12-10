@@ -1,0 +1,142 @@
+[
+ {
+  "id": "ROOM-001",
+  "room_type": "bedroom",
+  "length": 12,
+  "width": 11,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-002",
+  "room_type": "bedroom",
+  "length": 14,
+  "width": 12,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-003",
+  "room_type": "bedroom",
+  "length": 10,
+  "width": 9,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-004",
+  "room_type": "living room",
+  "length": 18,
+  "width": 14,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-005",
+  "room_type": "living room",
+  "length": 20,
+  "width": 13,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-006",
+  "room_type": "living room",
+  "length": 16,
+  "width": 12,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-007",
+  "room_type": "kitchen",
+  "length": 3.05,
+  "width": 2.44,
+  "unit": "m"
+ },
+ {
+  "id": "ROOM-008",
+  "room_type": "kitchen",
+  "length": 9,
+  "width": 7,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-009",
+  "room_type": "kitchen",
+  "length": 12,
+  "width": 8,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-010",
+  "room_type": "bathroom",
+  "length": 8,
+  "width": 5,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-011",
+  "room_type": "bathroom",
+  "length": 7,
+  "width": 4,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-012",
+  "room_type": "bathroom",
+  "length": 6,
+  "width": 5,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-013",
+  "room_type": "dining room",
+  "length": 12,
+  "width": 10,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-014",
+  "room_type": "dining room",
+  "length": 4.27,
+  "width": 3.35,
+  "unit": "m"
+ },
+ {
+  "id": "ROOM-015",
+  "room_type": "dining room",
+  "length": 11,
+  "width": 9,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-016",
+  "room_type": "study room",
+  "length": 9,
+  "width": 8,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-017",
+  "room_type": "study room",
+  "length": 10,
+  "width": 8,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-018",
+  "room_type": "study room",
+  "length": 8,
+  "width": 7,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-019",
+  "room_type": "bedroom",
+  "length": 13,
+  "width": 13,
+  "unit": "ft"
+ },
+ {
+  "id": "ROOM-020",
+  "room_type": "living room",
+  "length": 22,
+  "width": 15,
+  "unit": "ft"
+ }
+]

@@ -1,0 +1,302 @@
+[
+ {
+  "id": "FURN-001",
+  "name": "Single bed",
+  "category": "bed",
+  "length": 6.25,
+  "width": 3.0,
+  "unit": "ft",
+  "price_inr": 12000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-002",
+  "name": "Queen bed",
+  "category": "bed",
+  "length": 6.25,
+  "width": 5.0,
+  "unit": "ft",
+  "price_inr": 22000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-003",
+  "name": "King bed",
+  "category": "bed",
+  "length": 6.6,
+  "width": 6.0,
+  "unit": "ft",
+  "price_inr": 30000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-004",
+  "name": "Bunk bed",
+  "category": "bed",
+  "length": 6.5,
+  "width": 3.3,
+  "unit": "ft",
+  "price_inr": 26000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-005",
+  "name": "2-seat sofa",
+  "category": "sofa",
+  "length": 5.0,
+  "width": 3.0,
+  "unit": "ft",
+  "price_inr": 18000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-006",
+  "name": "3-seat sofa",
+  "category": "sofa",
+  "length": 7.0,
+  "width": 3.0,
+  "unit": "ft",
+  "price_inr": 26000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-007",
+  "name": "L-shaped sofa",
+  "category": "sofa",
+  "length": 9.0,
+  "width": 6.0,
+  "unit": "ft",
+  "price_inr": 48000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-008",
+  "name": "Recliner",
+  "category": "sofa",
+  "length": 3.3,
+  "width": 3.0,
+  "unit": "ft",
+  "price_inr": 24000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-009",
+  "name": "2-door wardrobe",
+  "category": "wardrobe",
+  "length": 3.0,
+  "width": 2.0,
+  "unit": "ft",
+  "price_inr": 20000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-010",
+  "name": "3-door wardrobe",
+  "category": "wardrobe",
+  "length": 4.5,
+  "width": 2.0,
+  "unit": "ft",
+  "price_inr": 30000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-011",
+  "name": "Sliding wardrobe",
+  "category": "wardrobe",
+  "length": 6.0,
+  "width": 2.2,
+  "unit": "ft",
+  "price_inr": 42000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-012",
+  "name": "4-seat dining table",
+  "category": "dining table",
+  "length": 4.0,
+  "width": 3.0,
+  "unit": "ft",
+  "price_inr": 18000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-013",
+  "name": "6-seat dining table",
+  "category": "dining table",
+  "length": 6.0,
+  "width": 3.3,
+  "unit": "ft",
+  "price_inr": 28000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-014",
+  "name": "8-seat dining table",
+  "category": "dining table",
+  "length": 8.0,
+  "width": 3.5,
+  "unit": "ft",
+  "price_inr": 40000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-015",
+  "name": "Compact study table",
+  "category": "study table",
+  "length": 3.5,
+  "width": 2.0,
+  "unit": "ft",
+  "price_inr": 7000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-016",
+  "name": "Executive desk",
+  "category": "study table",
+  "length": 5.0,
+  "width": 2.5,
+  "unit": "ft",
+  "price_inr": 15000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-017",
+  "name": "L-shaped desk",
+  "category": "study table",
+  "length": 5.0,
+  "width": 5.0,
+  "unit": "ft",
+  "price_inr": 19000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-018",
+  "name": "Dining chair",
+  "category": "chair",
+  "length": 1.5,
+  "width": 1.5,
+  "unit": "ft",
+  "price_inr": 2500,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-019",
+  "name": "Office chair",
+  "category": "chair",
+  "length": 2.0,
+  "width": 2.0,
+  "unit": "ft",
+  "price_inr": 6000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-020",
+  "name": "Accent armchair",
+  "category": "chair",
+  "length": 2.6,
+  "width": 2.6,
+  "unit": "ft",
+  "price_inr": 11000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-021",
+  "name": "Bar stool",
+  "category": "chair",
+  "length": 1.3,
+  "width": 1.3,
+  "unit": "ft",
+  "price_inr": 3500,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-022",
+  "name": "TV cabinet",
+  "category": "cabinet",
+  "length": 5.0,
+  "width": 1.5,
+  "unit": "ft",
+  "price_inr": 14000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-023",
+  "name": "Kitchen base cabinet",
+  "category": "cabinet",
+  "length": 2.0,
+  "width": 2.0,
+  "unit": "ft",
+  "price_inr": 9000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-024",
+  "name": "Display cabinet",
+  "category": "cabinet",
+  "length": 3.5,
+  "width": 1.5,
+  "unit": "ft",
+  "price_inr": 16000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-025",
+  "name": "Filing cabinet",
+  "category": "cabinet",
+  "length": 1.5,
+  "width": 2.0,
+  "unit": "ft",
+  "price_inr": 8000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-026",
+  "name": "Shoe rack",
+  "category": "storage unit",
+  "length": 2.5,
+  "width": 1.2,
+  "unit": "ft",
+  "price_inr": 4500,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-027",
+  "name": "Bookshelf",
+  "category": "storage unit",
+  "length": 3.0,
+  "width": 1.2,
+  "unit": "ft",
+  "price_inr": 9500,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-028",
+  "name": "Chest of drawers",
+  "category": "storage unit",
+  "length": 3.3,
+  "width": 1.6,
+  "unit": "ft",
+  "price_inr": 13000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-029",
+  "name": "Storage ottoman",
+  "category": "storage unit",
+  "length": 2.5,
+  "width": 1.5,
+  "unit": "ft",
+  "price_inr": 6000,
+  "synthetic": true
+ },
+ {
+  "id": "FURN-030",
+  "name": "Utility shelf",
+  "category": "storage unit",
+  "length": 3.0,
+  "width": 1.5,
+  "unit": "ft",
+  "price_inr": 7500,
+  "synthetic": true
+ }
+]

@@ -1,0 +1,16 @@
+# Descriptive agent metadata for the Property & Interior Space Intelligence
+# skill. Mirrors SKILL.md. No API keys, endpoints or external calls.
+name: property-interior-intelligence
+interface:
+  display_name: Property & Interior Space Intelligence
+  short_description: >-
+    Evaluate Indian residential properties and interior spaces: area types,
+    carpet-area ratio, price per carpet square foot, room dimensions,
+    furniture footprint and fit screening, and interior budgets.
+description: >-
+  Evaluate Indian residential properties and interior spaces: area types
+  (carpet, built-up, super built-up, advertised), carpet-area ratio, price per
+  carpet square foot, property comparison, room dimensions, furniture
+  footprint, furniture fit screening (screening only, never a guaranteed
+  physical fit), and interior budget allocation. Deterministic, explainable,
+  Python standard library only.
