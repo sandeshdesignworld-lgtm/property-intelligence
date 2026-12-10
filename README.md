@@ -67,18 +67,19 @@ property-interior-intelligence/
 | 3 | Synthetic datasets + `data_loader.py` + tests | **done** |
 | 4 | `comparison.py` (rankings, diffs, preferences) + tests | **done** |
 | 5 | `rooms.py` (area, perimeter, volume, proportions) + tests | **done** |
-| 6 | `furniture.py` (footprint + fit screening) | planned |
+| 6 | `furniture.py` (footprint + fit screening) + tests | **done** |
 | 7 | `budget.py` | planned |
 | 8 | `cli.py` entry point | planned |
 | 9 | Docs polish + full test run | planned |
 
 ## Status
 
-**Stage 5 complete.** Unit conversions, input validation, the property engine,
-the dataset loader, the comparison engine, and room intelligence are
-implemented and tested. Bundled datasets (all fictional): 20 properties, 20
-rooms, 30 furniture items in `data/`. The remaining modules (furniture, budget,
-CLI) are still stubs that raise `NotImplementedError`.
+**Stage 6 complete.** Unit conversions, input validation, the property engine,
+the dataset loader, the comparison engine, room intelligence, and furniture
+footprint/fit screening are implemented and tested. Bundled datasets (all
+fictional): 20 properties, 20 rooms, 30 furniture items in `data/`. The
+remaining modules (budget, CLI) are still stubs that raise
+`NotImplementedError`.
 
 Run the tests from the project root:
 
