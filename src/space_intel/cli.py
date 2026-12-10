@@ -1,16 +1,265 @@
-"""Command-line entry point.
+"""Command-line interface (Stage 8).
 
-Responsibility (Stage 8): parse a sub-command and arguments with argparse, call
-the matching module, and print results grouped as facts / calculations /
-assumptions / recommendations. Standard library only.
+A thin argparse front-end over the existing modules. It parses flags (or a
+``--input`` JSON file), calls the matching module function, and prints the
+five-section result as readable text or, with ``--json``, as JSON.
 
-Planned — not yet implemented.
+Run it with::
+
+    python -m space_intel.cli <command> ...
+
+Subcommands: area, compare, room, furniture, budget. The CLI adds no analysis
+logic of its own — all maths lives in the modules. Text output rounds floats to
+2 places for display; ``--json`` preserves full precision. Expected input
+errors print one line to stderr and exit non-zero (no tracebacks).
 """
 
+import argparse
+import json
+import sys
 
-def main(argv=None):  # planned (Stage 8)
-    raise NotImplementedError("Stage 8")
+from . import __version__
+from . import budget as budget_mod
+from . import comparison
+from . import data_loader as dl
+from . import furniture as furniture_mod
+from . import property_area
+from . import rooms as rooms_mod
+from . import validation as v
+
+_SECTIONS = ("facts", "calculations", "assumptions", "recommendations", "warnings")
+
+
+# --- Output rendering --------------------------------------------------------
+def _round_display(value):
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, float):
+        return round(value, 2)
+    if isinstance(value, dict):
+        return {k: _round_display(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_round_display(v) for v in value]
+    return value
+
+
+def _render_text(result):
+    out = []
+    for section in _SECTIONS:
+        out.append(f"=== {section.upper()} ===")
+        value = result.get(section)
+        if isinstance(value, list):
+            if value:
+                for item in value:
+                    out.append(f"  - {item}" if isinstance(item, str)
+                               else "  - " + json.dumps(_round_display(item)))
+            else:
+                out.append("  (none)")
+        elif isinstance(value, dict):
+            out.append(json.dumps(_round_display(value), indent=2))
+        else:
+            out.append(f"  {value}")
+        out.append("")
+    return "\n".join(out).rstrip() + "\n"
+
+
+# --- Subcommand handlers (each returns a five-section result dict) -----------
+def _cmd_area(a):
+    if a.input:
+        data = dl.read_json_file(a.input)
+        if not isinstance(data, dict):
+            raise v.ValidationError("area --input must be a JSON object.")
+    else:
+        data = {"unit": a.unit}
+        for flag, key in (("carpet", "carpet"), ("builtup", "builtup"),
+                          ("super_builtup", "super_builtup"),
+                          ("advertised", "advertised")):
+            if getattr(a, flag) is not None:
+                data[key] = getattr(a, flag)
+        if a.price is not None:
+            data["price"] = a.price
+        if a.currency is not None:
+            data["currency"] = a.currency
+    return property_area.analyse_property(data)
+
+
+def _cmd_compare(a):
+    props = dl.read_json_file(a.input) if a.input else dl.load_properties()
+    if not isinstance(props, list):
+        raise v.ValidationError("compare input must be a JSON list of properties.")
+    prefs = {}
+    if a.max_budget is not None:
+        prefs["max_budget"] = a.max_budget
+    if a.min_carpet is not None:
+        prefs["min_carpet_sqft"] = a.min_carpet
+    if a.bhk is not None:
+        prefs["bhk"] = a.bhk
+    return comparison.compare(props, prefs or None)
+
+
+def _cmd_room(a):
+    if a.input:
+        data = dl.read_json_file(a.input)
+        if isinstance(data, list):
+            return rooms_mod.analyse_rooms(data)
+        if isinstance(data, dict):
+            return rooms_mod.analyse_room(data)
+        raise v.ValidationError("room --input must be a JSON object or list.")
+    room = {"length": a.length, "width": a.width, "unit": a.unit}
+    if a.height is not None:
+        room["height"] = a.height
+    if a.name is not None:
+        room["name"] = a.name
+    if a.type is not None:
+        room["room_type"] = a.type
+    return rooms_mod.analyse_room(room)
+
+
+def _cmd_furniture(a):
+    if a.mode == "fit":
+        item = {"length": a.item_length, "width": a.item_width}
+        if a.item_unit is not None:
+            item["unit"] = a.item_unit
+        return furniture_mod.check_fit(item, a.room_length, a.room_width,
+                                       a.unit, a.clearance)
+    # total
+    if a.input:
+        items = dl.read_json_file(a.input)
+    elif a.dataset:
+        items = dl.load_furniture_catalog()
+    else:
+        raise v.ValidationError("furniture --mode total needs --input or --dataset.")
+    if not isinstance(items, list):
+        raise v.ValidationError("furniture total input must be a JSON list of items.")
+    if a.floor_area is None:
+        raise v.ValidationError("--floor-area (sq ft) is required for total mode.")
+    threshold = (a.threshold if a.threshold is not None
+                 else furniture_mod.DEFAULT_SHARE_THRESHOLD)
+    return furniture_mod.total_footprint(items, a.floor_area, threshold)
+
+
+def _cmd_budget(a):
+    if a.input:
+        data = dl.read_json_file(a.input)
+        if not isinstance(data, dict):
+            raise v.ValidationError("budget --input must be a JSON object.")
+        return budget_mod.allocate(
+            data.get("total_budget", data.get("total")),
+            categories=data.get("categories"),
+            carpet_area=data.get("carpet_area"),
+            currency=data.get("currency"),
+        )
+    categories = None
+    if a.categories is not None:
+        try:
+            categories = json.loads(a.categories)
+        except json.JSONDecodeError as exc:
+            raise v.ValidationError(f"--categories must be valid JSON: {exc}") from None
+    return budget_mod.allocate(a.total, categories=categories,
+                               carpet_area=a.carpet, currency=a.currency)
+
+
+# --- Parser ------------------------------------------------------------------
+def _build_parser():
+    parser = argparse.ArgumentParser(
+        prog="space_intel.cli",
+        description="Property & Interior Space Intelligence (Indian residential, INR).",
+    )
+    parser.add_argument("--version", action="version",
+                        version=f"space_intel {__version__}")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--json", action="store_true",
+                        help="Print the full result as JSON (full precision).")
+
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    # area
+    p = subparsers.add_parser(
+        "area", parents=[common], help="Analyse one property's areas and price.",
+        epilog="Example: python -m space_intel.cli area --carpet 650 --builtup 800 --price 8500000")
+    p.add_argument("--carpet", type=float)
+    p.add_argument("--builtup", type=float)
+    p.add_argument("--super", dest="super_builtup", type=float)
+    p.add_argument("--advertised", type=float)
+    p.add_argument("--unit", default="sqft", help="Area unit (sqft or sqm). Default sqft.")
+    p.add_argument("--price", type=float, help="Total price in INR.")
+    p.add_argument("--currency", help="Currency code (INR only).")
+    p.add_argument("--input", help="JSON file with a property object instead of flags.")
+    p.set_defaults(func=_cmd_area)
+
+    # compare
+    p = subparsers.add_parser(
+        "compare", parents=[common],
+        help="Rank properties (bundled dataset or --input).",
+        epilog="Example: python -m space_intel.cli compare --max-budget 9000000 --bhk 2BHK")
+    p.add_argument("--input", help="JSON file with a list of properties. Omit to use the bundled dataset.")
+    p.add_argument("--max-budget", dest="max_budget", type=float)
+    p.add_argument("--min-carpet", dest="min_carpet", type=float, help="Minimum carpet area in sq ft.")
+    p.add_argument("--bhk", help="Preferred configuration, e.g. 2BHK.")
+    p.set_defaults(func=_cmd_compare)
+
+    # room
+    p = subparsers.add_parser(
+        "room", parents=[common], help="Analyse a room's dimensions.",
+        epilog="Example: python -m space_intel.cli room --length 12 --width 10 --unit ft --height 10")
+    p.add_argument("--length", type=float)
+    p.add_argument("--width", type=float)
+    p.add_argument("--height", type=float)
+    p.add_argument("--unit", default="ft", help="Length unit (ft, m or in). Default ft.")
+    p.add_argument("--name")
+    p.add_argument("--type", help="Room type, e.g. bedroom.")
+    p.add_argument("--input", help="JSON file with a room object or list of rooms.")
+    p.set_defaults(func=_cmd_room)
+
+    # furniture
+    p = subparsers.add_parser(
+        "furniture", parents=[common],
+        help="Furniture footprint totals or fit screening (screening only).",
+        epilog="Example: python -m space_intel.cli furniture --mode fit "
+               "--item-length 7 --item-width 3 --room-length 10 --room-width 8 --unit ft")
+    p.add_argument("--mode", choices=("fit", "total"), required=True)
+    p.add_argument("--item-length", dest="item_length", type=float)
+    p.add_argument("--item-width", dest="item_width", type=float)
+    p.add_argument("--item-unit", dest="item_unit")
+    p.add_argument("--room-length", dest="room_length", type=float)
+    p.add_argument("--room-width", dest="room_width", type=float)
+    p.add_argument("--unit", default="ft", help="Length unit for room/clearance. Default ft.")
+    p.add_argument("--clearance", type=float, help="Optional clearance per side.")
+    p.add_argument("--input", help="JSON file with a list of items (total mode).")
+    p.add_argument("--dataset", action="store_true", help="Use bundled furniture catalog (total mode).")
+    p.add_argument("--floor-area", dest="floor_area", type=float, help="Room floor area in sq ft (total mode).")
+    p.add_argument("--threshold", type=float, help="Share threshold fraction (default 0.40).")
+    p.set_defaults(func=_cmd_furniture)
+
+    # budget
+    p = subparsers.add_parser(
+        "budget", parents=[common], help="Allocate an interior budget (INR).",
+        epilog="Example: python -m space_intel.cli budget --total 1000000 --carpet 500")
+    p.add_argument("--total", type=float, help="Total interior budget in INR.")
+    p.add_argument("--carpet", type=float, help="Carpet area in sq ft (for per-sqft figures).")
+    p.add_argument("--currency", help="Currency code (INR only).")
+    p.add_argument("--categories", help='Custom split as JSON, e.g. \'{"furniture":60,"decor":40}\'.')
+    p.add_argument("--input", help="JSON file with total_budget/categories/carpet_area/currency.")
+    p.set_defaults(func=_cmd_budget)
+
+    return parser
+
+
+def main(argv=None):
+    """Entry point. Returns an exit code (0 ok, 2 on expected input errors)."""
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    try:
+        result = args.func(args)
+    except (v.ValidationError, dl.DataError, ValueError) as exc:
+        sys.stderr.write(f"error: {exc}\n")
+        return 2
+    if args.json:
+        sys.stdout.write(json.dumps(result, indent=2) + "\n")
+    else:
+        sys.stdout.write(_render_text(result))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

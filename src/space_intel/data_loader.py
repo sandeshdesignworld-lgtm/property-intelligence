@@ -119,6 +119,39 @@ def _load_and_validate(path, kind):
     return records
 
 
+def read_json_file(path):
+    """Read a user-supplied JSON file safely (traversal-guarded).
+
+    Absolute paths are used as given; relative paths are resolved against the
+    current directory and must not escape it. Missing files and malformed JSON
+    raise ``DataError`` (no traceback leaks to callers).
+    """
+    if not isinstance(path, str) or path.strip() == "":
+        raise DataError("A file path is required.")
+    norm = os.path.normpath(path)
+    if os.path.isabs(norm):
+        target = norm
+    else:
+        cwd = os.getcwd()
+        target = os.path.normpath(os.path.join(cwd, norm))
+        try:
+            if os.path.commonpath([target, cwd]) != cwd:
+                raise DataError(f"Unsafe path (directory traversal): {path}")
+        except ValueError:
+            raise DataError(f"Unsafe path: {path}") from None
+    try:
+        with open(target, "r", encoding="utf-8") as fh:
+            text = fh.read()
+    except FileNotFoundError:
+        raise DataError(f"Input file not found: {path}") from None
+    except OSError as exc:
+        raise DataError(f"Could not read input file {path}: {exc}") from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise DataError(f"Malformed JSON in {os.path.basename(path)}: {exc}") from None
+
+
 def load(name):
     """Load a bundled dataset by whitelist name ('properties'|'rooms'|'furniture')."""
     if name not in DATASETS:

@@ -69,17 +69,30 @@ property-interior-intelligence/
 | 5 | `rooms.py` (area, perimeter, volume, proportions) + tests | **done** |
 | 6 | `furniture.py` (footprint + fit screening) + tests | **done** |
 | 7 | `budget.py` (allocation, per-sqft, warnings) + tests | **done** |
-| 8 | `cli.py` entry point | planned |
+| 8 | `cli.py` (argparse entry point) + tests | **done** |
 | 9 | Docs polish + full test run | planned |
 
 ## Status
 
-**Stage 7 complete.** Unit conversions, input validation, the property engine,
+**Stage 8 complete.** Unit conversions, input validation, the property engine,
 the dataset loader, the comparison engine, room intelligence, furniture
-footprint/fit screening, and interior budget allocation are implemented and
-tested. Bundled datasets (all fictional): 20 properties, 20 rooms, 30 furniture
-items in `data/`. Only the CLI (`cli.py`) remains a stub that raises
-`NotImplementedError`.
+footprint/fit screening, interior budget allocation, and the argparse CLI are
+implemented and tested. Bundled datasets (all fictional): 20 properties, 20
+rooms, 30 furniture items in `data/`. All eight feature modules are complete;
+only final docs polish (Stage 9) remains.
+
+### CLI usage
+
+```
+python -m space_intel.cli area --carpet 650 --builtup 800 --price 8500000
+python -m space_intel.cli compare --max-budget 9000000 --bhk 2BHK
+python -m space_intel.cli room --length 12 --width 10 --unit ft --height 10
+python -m space_intel.cli furniture --mode fit --item-length 7 --item-width 3 \
+    --room-length 10 --room-width 8 --unit ft
+python -m space_intel.cli budget --total 1000000 --carpet 500
+```
+
+Add `--json` for full-precision JSON output; each subcommand has `--help`.
 
 Run the tests from the project root:
 
