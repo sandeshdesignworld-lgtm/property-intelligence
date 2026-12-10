@@ -29,8 +29,10 @@ from: **facts** (what you provided), **calculations** (maths derived from them),
 
 ## Requirements
 
-- **Python 3.8+**, standard library only. No third-party packages, no paid
-  APIs, no internet, no database. Nothing to install.
+- **Python**, standard library only. No third-party packages, no paid APIs,
+  no internet, no database. Nothing to install. Tested on Python 3.12 and
+  3.15; the code uses no features newer than 3.8, so it should work on 3.8+
+  (not yet verified below 3.12).
 
 ## Running it
 
