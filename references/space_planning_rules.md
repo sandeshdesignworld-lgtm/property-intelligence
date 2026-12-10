@@ -1,17 +1,32 @@
 # Space planning rules
 
-Reference notes for room and furniture-fit modules. To be expanded in Stages
-5-6. All figures are rules of thumb, not guarantees.
+Reference notes for the room and furniture modules. All figures are rules of
+thumb, not standards or guarantees.
 
-- **Clearance / walkways** — typical minimum walking clearance is around 2.5-3
-  ft (0.75-0.9 m). To be parameterised, not hard-coded.
-- **Utilisation** — share of room floor covered by furniture footprint. High
-  utilisation signals a tight room, not an automatic failure.
-- **Fit screening is 2-D only.** It ignores doors, windows, swing space, room
-  shape and height. A "likely fits" verdict is never a guarantee of physical
-  fit.
+## Room proportions (`rooms.py`)
 
-Planned fit checks (Stage 6):
-1. Each item's individual dimensions vs. room dimensions (with rotation).
-2. Total footprint vs. room area minus clearance.
-3. Graded verdict + reasons + caveats.
+Aspect ratio = longer side / shorter side (>= 1). Configurable thresholds
+(`PROPORTION_THRESHOLDS`, an assumption):
+
+- aspect <= 1.2 → near-square
+- aspect <= 1.6 → rectangular
+- otherwise → elongated
+
+These classes describe shape only; they do not imply any standard.
+
+## Furniture fit screening (`furniture.py`)
+
+Implemented and **screening only** — a 2-D length/width check that does NOT
+guarantee physical fit. Doors, windows, columns, beams, walkways, room shape,
+height and furniture swing are not modelled.
+
+- `check_fit` tries the item as given and rotated 90 degrees, reporting fit and
+  per-dimension leftover for each orientation.
+- Optional clearance is applied on each side and, when used, listed as an
+  assumption.
+- `total_footprint` sums item footprints and their share of the room floor
+  area; a share above the default **40%** threshold is flagged (the threshold
+  is configurable and an assumption).
+
+Room floor area is length x width of the supplied room; it is not statutory
+carpet area.

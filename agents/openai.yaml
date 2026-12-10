@@ -5,12 +5,14 @@ interface:
   display_name: Property & Interior Space Intelligence
   short_description: >-
     Evaluate Indian residential properties and interior spaces: area types,
-    carpet-area ratio, price per carpet square foot, room dimensions,
-    furniture footprint and fit screening, and interior budgets.
+    carpet-area ratio, price per carpet square foot, property comparison, room
+    dimensions, furniture footprint and fit screening, and interior budgets.
 description: >-
-  Evaluate Indian residential properties and interior spaces: area types
-  (carpet, built-up, super built-up, advertised), carpet-area ratio, price per
-  carpet square foot, property comparison, room dimensions, furniture
-  footprint, furniture fit screening (screening only, never a guaranteed
-  physical fit), and interior budget allocation. Deterministic, explainable,
-  Python standard library only.
+  Evaluate Indian residential properties and interior spaces. Analyses area
+  types (carpet, built-up, super built-up, advertised), carpet-area ratios,
+  price per carpet square foot, and compares properties. Analyses room
+  dimensions, furniture footprints, screens furniture fit (screening only,
+  never a guaranteed physical fit), and allocates interior budgets across
+  default or custom categories. Deterministic, explainable, INR only, Python
+  standard library only. Results separate facts, calculations, assumptions,
+  recommendations and warnings.

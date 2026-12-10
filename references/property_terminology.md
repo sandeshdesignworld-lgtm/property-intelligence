@@ -1,6 +1,7 @@
 # Property terminology (Indian residential)
 
-Reference notes for the area modules. Definitions to be refined in Stage 2.
+Reference notes for the area modules (`property_area.py`). The four area types
+below are kept as distinct fields; the code never equates them.
 
 - **Carpet area** — usable floor area within walls (the space you can lay carpet
   on). The basis for price-per-sq-ft here.
