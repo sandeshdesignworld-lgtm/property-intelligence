@@ -54,6 +54,36 @@ in **no third-party dependencies** — it only wires up the command. The bundled
 synthetic datasets ship inside the package, so the dataset shortcuts (`compare`
 with no `--input`, and `furniture --dataset`) work from any install.
 
+### Windows note
+
+If `space-intel` is not recognised after `pip install .` (pip warns that the
+`Scripts` folder is not on your PATH), you have two easy options.
+
+Either run the tool through the module instead — this never depends on PATH:
+
+```
+python -m space_intel.cli <command> ...
+```
+
+Or install inside a virtual environment, whose `Scripts` folder is on PATH
+while the environment is active. In PowerShell, from the project root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install .
+space-intel --version
+```
+
+If activation fails with *"running scripts is disabled on this system"*, allow
+scripts for the current session only (a one-time fix, reset when the window
+closes) and then activate again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+```
+
 ## Running it
 
 Without installing, from the project root:
