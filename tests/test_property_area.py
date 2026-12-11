@@ -198,6 +198,16 @@ class TestStage3Corrections(unittest.TestCase):
         text = " ".join(r["recommendations"]).lower()
         self.assertNotIn("sale basis", text)
 
+    def test_verify_note_wording(self):
+        # The carpet-area verify note points at relying on the figure or
+        # signing an agreement, not "before publication".
+        r = pa.analyse_property({"carpet": 450})
+        text = " ".join(r["recommendations"])
+        self.assertIn("before relying on the figure or signing an agreement", text)
+        self.assertNotIn("before publication", text)
+        # Meaning preserved: still a verify-the-definition recommendation.
+        self.assertIn("Verify the definition with an authoritative source", text)
+
 
 class TestStage5CurrencyFix(unittest.TestCase):
     def test_top_level_currency_honoured(self):

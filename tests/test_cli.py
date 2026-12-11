@@ -154,10 +154,113 @@ class TestSummary(unittest.TestCase):
         self.assertIn("advertised_loading_pct", data["calculations"]["loading_percent"])
 
     def test_no_summary_when_no_such_values(self):
-        # Budget output has no ratios/pricing/loading, so no SUMMARY block.
-        code, out, _ = run(["budget", "--total", "1000000", "--carpet", "500"])
+        # Carpet area alone yields no ratios/pricing/loading, so no SUMMARY.
+        code, out, _ = run(["area", "--carpet", "650"])
         self.assertEqual(code, 0)
         self.assertNotIn("=== SUMMARY ===", out)
+
+
+class TestSummaryByCommand(unittest.TestCase):
+    """SUMMARY (text only) is produced for each result shape (Stage 0.1.2)."""
+
+    def _summary_block(self, out):
+        self.assertIn("=== SUMMARY ===", out)
+        return out[out.index("=== SUMMARY ==="):out.index("=== FACTS ===")]
+
+    def test_room_summary(self):
+        code, out, _ = run(["room", "--length", "12", "--width", "10",
+                            "--unit", "ft", "--height", "10"])
+        self.assertEqual(code, 0)
+        block = self._summary_block(out)
+        self.assertIn("Floor area is about 120.0 sq ft", block)
+        self.assertIn("near-square", block)
+        self.assertIn("not the statutory property carpet area", block)
+
+    def test_room_summary_not_in_json(self):
+        code, out, _ = run(["room", "--length", "12", "--width", "10", "--json"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("SUMMARY", out)
+        json.loads(out)  # still valid JSON
+
+    def test_furniture_fit_summary(self):
+        code, out, _ = run(["furniture", "--mode", "fit", "--item-length", "7",
+                            "--item-width", "3", "--room-length", "10",
+                            "--room-width", "8", "--unit", "ft"])
+        self.assertEqual(code, 0)
+        block = self._summary_block(out)
+        self.assertIn("2-D screen", block)
+        self.assertIn("Screening only", block)
+
+    def test_furniture_fit_no_fit_summary(self):
+        # Item larger than the room: does-not-fit line.
+        code, out, _ = run(["furniture", "--mode", "fit", "--item-length", "20",
+                            "--item-width", "20", "--room-length", "10",
+                            "--room-width", "8", "--unit", "ft"])
+        self.assertEqual(code, 0)
+        self.assertIn("does not fit in either orientation", self._summary_block(out))
+
+    def test_furniture_total_summary(self):
+        code, out, _ = run(["furniture", "--mode", "total", "--dataset",
+                            "--floor-area", "400"])
+        self.assertEqual(code, 0)
+        block = self._summary_block(out)
+        self.assertIn("% of the floor", block)
+        self.assertTrue("threshold" in block)
+
+    def test_budget_summary(self):
+        code, out, _ = run(["budget", "--total", "1000000", "--carpet", "500"])
+        self.assertEqual(code, 0)
+        block = self._summary_block(out)
+        self.assertIn("Total interior budget INR 1,000,000.", block)
+        self.assertIn("per carpet sq ft", block)
+        self.assertIn("Largest category:", block)
+        self.assertIn("Contingency is 13% of the budget.", block)
+
+    def test_budget_summary_not_in_json(self):
+        code, out, _ = run(["budget", "--total", "1000000", "--carpet", "500", "--json"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("SUMMARY", out)
+        data = json.loads(out)
+        self.assertEqual(len(data["calculations"]["allocations"]), 8)
+
+    def test_compare_summary(self):
+        code, out, _ = run(["compare", "--max-budget", "9000000", "--bhk", "2BHK"])
+        self.assertEqual(code, 0)
+        block = self._summary_block(out)
+        self.assertIn("Comparing 20 properties", block)
+        self.assertIn("Lowest price per carpet sq ft:", block)
+        self.assertIn("(tie)", block)  # the genuine four-way tie at 6500
+        self.assertIn("Match all applied preferences:", block)
+
+
+class TestFactsHideNulls(unittest.TestCase):
+    """Task: hide null-valued keys in the text facts section only (Stage 0.1.2)."""
+
+    def test_room_text_hides_null_id_and_name(self):
+        # No --name/--id given, so facts.id and facts.name are null.
+        code, out, _ = run(["room", "--length", "12", "--width", "10"])
+        self.assertEqual(code, 0)
+        facts = out[out.index("=== FACTS ==="):out.index("=== CALCULATIONS ===")]
+        self.assertNotIn('"id"', facts)
+        self.assertNotIn('"name"', facts)
+        self.assertIn('"room_type"', facts)  # present (non-null) keys remain
+
+    def test_json_still_contains_null_keys(self):
+        # Task 6 is text-only; JSON keeps the explicit nulls.
+        code, out, _ = run(["room", "--length", "12", "--width", "10", "--json"])
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertIn("id", data["facts"])
+        self.assertIsNone(data["facts"]["id"])
+        self.assertIsNone(data["facts"]["name"])
+
+    def test_false_and_zero_not_hidden(self):
+        # Only null is hidden; a present False stays (area facts carry booleans).
+        code, out, _ = run(["area", "--carpet", "650", "--price", "8500000",
+                            "--currency", "INR"])
+        self.assertEqual(code, 0)
+        facts = out[out.index("=== FACTS ==="):out.index("=== CALCULATIONS ===")]
+        self.assertIn('"currency_assumed": false', facts)
 
 
 if __name__ == "__main__":

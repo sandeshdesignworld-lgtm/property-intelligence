@@ -49,17 +49,46 @@ def _finite_num(value):
             and math.isfinite(value))
 
 
+def _strip_nulls(value):
+    """Recursively drop dict keys whose value is null (None).
+
+    Used only for the text ``facts`` section, so empty fields such as id and
+    name are not shown. Falsey-but-present values (0, False, "") are kept.
+    """
+    if isinstance(value, dict):
+        return {k: _strip_nulls(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_strip_nulls(v) for v in value]
+    return value
+
+
 def _summary_lines(result):
     """Build 2-4 plain-English headline lines from values that exist.
 
-    Text output only (never the JSON). Lines whose inputs are missing are
-    skipped, so this stays empty for results that have no such figures.
+    Text output only (never the JSON). The result is dispatched by its shape
+    (room, furniture, budget, compare or property area); lines whose inputs are
+    missing are skipped, so this stays empty when there are no such figures.
     """
     calc = result.get("calculations")
     if not isinstance(calc, dict):
         return []
-    lines = []
+    if "proportion_class" in calc:
+        return _summary_room(calc)
+    if "total_floor_area_sqft" in calc:
+        return _summary_rooms(calc)
+    if "fits_in_any_orientation" in calc:
+        return _summary_furniture_fit(calc)
+    if "share_of_floor_pct" in calc:
+        return _summary_furniture_total(result, calc)
+    if "allocations" in calc:
+        return _summary_budget(result, calc)
+    if "property_count" in calc and "pair_count" in calc:
+        return _summary_compare(result, calc)
+    return _summary_area(calc)
 
+
+def _summary_area(calc):
+    lines = []
     ratios = calc.get("ratios") or {}
     for key, label in (("carpet_to_advertised", "advertised area"),
                        ("carpet_to_super_builtup", "super built-up area")):
@@ -90,6 +119,122 @@ def _summary_lines(result):
     return lines[:4]
 
 
+def _summary_room(calc):
+    lines = []
+    area = calc.get("floor_area_sqft")
+    area_m = calc.get("floor_area_sqm")
+    cls = calc.get("proportion_class")
+    if _finite_num(area):
+        msg = f"Floor area is about {area:,.1f} sq ft"
+        if _finite_num(area_m):
+            msg += f" ({area_m:,.1f} sq m)"
+        if isinstance(cls, str) and cls:
+            msg += f"; the room is {cls} in proportion"
+        lines.append(msg + ".")
+    elif isinstance(cls, str) and cls:
+        lines.append(f"The room is {cls} in proportion.")
+    lines.append("This floor area is the room's length x width, not the "
+                 "statutory property carpet area.")
+    return lines[:4]
+
+
+def _summary_rooms(calc):
+    lines = []
+    total = calc.get("total_floor_area_sqft")
+    total_m = calc.get("total_floor_area_sqm")
+    count = calc.get("room_count")
+    if _finite_num(total):
+        head = (f"{count} rooms total about {total:,.1f} sq ft"
+                if _finite_num(count) else f"Rooms total about {total:,.1f} sq ft")
+        if _finite_num(total_m):
+            head += f" ({total_m:,.1f} sq m)"
+        lines.append(head + ".")
+        lines.append("These floor areas are length x width, not the statutory "
+                     "property carpet area.")
+    return lines[:4]
+
+
+def _summary_furniture_fit(calc):
+    lines = []
+    orients = calc.get("orientations") or {}
+    as_given = (orients.get("as_given") or {}).get("fits")
+    rotated = (orients.get("rotated_90") or {}).get("fits")
+    if as_given and rotated:
+        lines.append("On this 2-D screen the item fits as given or rotated 90 degrees.")
+    elif as_given:
+        lines.append("On this 2-D screen the item fits as given.")
+    elif rotated:
+        lines.append("On this 2-D screen the item fits rotated 90 degrees only.")
+    elif calc.get("fits_in_any_orientation") is False:
+        lines.append("On this 2-D screen the item does not fit in either orientation.")
+    if lines:
+        lines.append("Screening only - doors, walkways and furniture swing are "
+                     "not modelled.")
+    return lines[:4]
+
+
+def _summary_furniture_total(result, calc):
+    lines = []
+    total = calc.get("total_footprint_sqft")
+    share = calc.get("share_of_floor_pct")
+    threshold = (result.get("facts") or {}).get("threshold")  # fraction (0-1)
+    if _finite_num(total) and _finite_num(share):
+        msg = (f"Furniture totals about {total:,.1f} sq ft, roughly "
+               f"{share:.1f}% of the floor")
+        if _finite_num(threshold):
+            rel = "above" if share > threshold * 100 else "within"
+            msg += f" ({rel} the {threshold * 100:g}% screening threshold)"
+        lines.append(msg + ".")
+    return lines[:4]
+
+
+def _summary_budget(result, calc):
+    lines = []
+    facts = result.get("facts") or {}
+    total = facts.get("total_budget")
+    per_sqft = calc.get("budget_per_carpet_sqft")
+    if _finite_num(total):
+        lines.append(f"Total interior budget INR {total:,.0f}.")
+    if _finite_num(per_sqft):
+        lines.append(f"That is about INR {per_sqft:,.0f} per carpet sq ft.")
+    valid = [a for a in (calc.get("allocations") or [])
+             if isinstance(a, dict) and _finite_num(a.get("percent"))]
+    if valid:
+        largest = max(valid, key=lambda a: a["percent"])
+        amount = largest.get("amount_inr")
+        tail = f" (INR {amount:,.0f})" if _finite_num(amount) else ""
+        lines.append(f"Largest category: {largest.get('name')} at "
+                     f"{largest['percent']:g}%{tail}.")
+        conting = next((a for a in valid
+                        if str(a.get("name", "")).lower() == "contingency"), None)
+        if conting is not None:
+            lines.append(f"Contingency is {conting['percent']:g}% of the budget.")
+    return lines[:4]
+
+
+def _summary_compare(result, calc):
+    lines = []
+    pc = calc.get("property_count")
+    pairs = calc.get("pair_count")
+    if _finite_num(pc):
+        head = f"Comparing {pc} properties"
+        if _finite_num(pairs):
+            head += f" across {pairs} pairs"
+        lines.append(head + ".")
+    rankings = result.get("rankings") or {}
+    winners = [r["id"] for r in (rankings.get("lowest_price_per_carpet_sqft") or [])
+               if isinstance(r, dict) and r.get("rank") == 1]
+    if winners:
+        tie = " (tie)" if len(winners) > 1 else ""
+        lines.append(f"Lowest price per carpet sq ft: {', '.join(winners)}{tie}.")
+    prefs = result.get("preferences") or {}
+    if prefs.get("applied"):
+        matches = prefs.get("matches") or []
+        lines.append(f"Match all applied preferences: {', '.join(matches)}."
+                     if matches else "No property matches all applied preferences.")
+    return lines[:4]
+
+
 def _render_text(result):
     out = []
     summary = _summary_lines(result)
@@ -101,6 +246,8 @@ def _render_text(result):
     for section in _SECTIONS:
         out.append(f"=== {section.upper()} ===")
         value = result.get(section)
+        if section == "facts":
+            value = _strip_nulls(value)  # text only: hide empty (null) fields
         if isinstance(value, list):
             if value:
                 for item in value:

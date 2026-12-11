@@ -109,11 +109,17 @@ python -m space_intel.cli area --carpet 650 --builtup 800 --super 950 --advertis
 === ASSUMPTIONS ===
   - Assumed the price currency is INR (none supplied).
   - Advertised area is treated as a distinct figure and is NOT assumed to equal super built-up area.
+=== RECOMMENDATIONS ===
+  - 'Carpet area' can be a statutory/legal term whose definition may differ from the clear internal
+    room floor area and may vary by jurisdiction. Verify the definition with an authoritative source
+    before relying on the figure or signing an agreement. This tool uses only the figures you supplied
+    and does not assert statutory definitions or market benchmarks.
+  - ... (further recommendations trimmed)
 === WARNINGS ===
   (none)
 ```
-(The full `facts`, and the area-difference and recommendation sections, are also
-printed; trimmed here for brevity.)
+(The full `facts` and area-difference sections are also printed; trimmed here
+for brevity.)
 
 **2. Compare properties** — against the bundled dataset, or your own
 `--input file.json` (a JSON list of property objects):

@@ -48,9 +48,9 @@ _LOADING_BASIS = (
 _VERIFY_NOTE = (
     "'Carpet area' can be a statutory/legal term whose definition may differ "
     "from the clear internal room floor area and may vary by jurisdiction. "
-    "Verify definitions with an authoritative source before publication. This "
-    "tool uses only the figures you supplied and does not assert statutory "
-    "definitions or market benchmarks."
+    "Verify the definition with an authoritative source before relying on the "
+    "figure or signing an agreement. This tool uses only the figures you "
+    "supplied and does not assert statutory definitions or market benchmarks."
 )
 
 

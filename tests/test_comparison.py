@@ -72,11 +72,35 @@ class TestFiveSections(unittest.TestCase):
         r = cmp.compare([P("A", carpet=500), P("B", carpet=600)])
         self.assertEqual(r["facts"]["preferences"], "none supplied")
 
-    def test_assumptions_prefixed_and_deduped(self):
+    def test_assumptions_deduped(self):
+        # Assumptions are never repeated verbatim.
         r = cmp.compare([P("A", carpet=500), P("B", carpet=600)])
-        self.assertTrue(all(a.startswith("A: ") or a.startswith("B: ")
-                            for a in r["assumptions"]))
         self.assertEqual(len(r["assumptions"]), len(set(r["assumptions"])))
+
+
+class TestAssumptionCollapse(unittest.TestCase):
+    def test_shared_assumptions_collapse_to_all(self):
+        # A and B (both bare numbers, no unit) raise identical assumptions, so
+        # each distinct one is shown once as "Applies to all N properties:".
+        r = cmp.compare([P("A", carpet=500), P("B", carpet=600)])
+        self.assertTrue(r["assumptions"], "expected some assumptions")
+        for a in r["assumptions"]:
+            self.assertTrue(a.startswith("Applies to all 2 properties: "), a)
+        # No per-property prefix survives when the text is common to all.
+        self.assertFalse(any(a.startswith("A: ") or a.startswith("B: ")
+                             for a in r["assumptions"]))
+
+    def test_differing_assumptions_keep_prefixes(self):
+        # A supplies a unit (no default-unit assumption); B does not. The
+        # default-unit note is B's alone and keeps its prefix; the
+        # advertised-distinct note is common to both and collapses.
+        r = cmp.compare([P("A", carpet=500, unit="sqft"), P("B", carpet=600)])
+        joined = "\n".join(r["assumptions"])
+        self.assertIn("B: Assumed carpet area is given in sqft", joined)
+        self.assertFalse(any(a.startswith("A: Assumed carpet area is given")
+                             for a in r["assumptions"]))
+        self.assertTrue(any(a.startswith("Applies to all 2 properties: ")
+                            and "distinct figure" in a for a in r["assumptions"]))
 
 
 class TestMixedUnits(unittest.TestCase):
@@ -162,6 +186,41 @@ class TestPreferences(unittest.TestCase):
     def test_combined_match(self):
         r = cmp.compare(self.props, {"max_budget": 6000000, "min_carpet_sqft": 600, "bhk": "2BHK"})
         self.assertEqual(r["preferences"]["matches"], ["C"])
+
+    def test_recommendation_names_matching_ids(self):
+        # Text recommendation lists the matching IDs, not just a count.
+        r = cmp.compare(self.props, {"max_budget": 6000000, "bhk": "2BHK"})
+        rec = " ".join(r["recommendations"])
+        self.assertIn("match all applied preferences: A, C.", rec)
+
+    def test_matching_ids_present_in_json_additively(self):
+        r = cmp.compare(self.props, {"max_budget": 6000000, "bhk": "2BHK"})
+        calc = r["calculations"]
+        # Additive keys, alongside the existing counts.
+        self.assertEqual(calc["property_count"], 3)
+        self.assertEqual(calc["preference_matching_ids"], ["A", "C"])
+        self.assertEqual(calc["preference_match_count"], 2)
+        # The original preferences.matches list is still there, unchanged.
+        self.assertEqual(r["preferences"]["matches"], ["A", "C"])
+
+    def test_additive_keys_absent_without_preferences(self):
+        r = cmp.compare([P("A", carpet=500), P("B", carpet=600)])
+        self.assertNotIn("preference_matching_ids", r["calculations"])
+        self.assertNotIn("preference_match_count", r["calculations"])
+
+
+class TestLowestPpsfTie(unittest.TestCase):
+    def test_bundled_four_way_tie_is_genuine(self):
+        # PROP-001/007/013/019 are each priced at exactly INR 6500 per carpet
+        # sq ft in the bundled data, so they genuinely share rank 1. This is
+        # not a ranking bug; the equality is in the data.
+        r = cmp.compare(dl.load_properties())
+        ranking = r["rankings"]["lowest_price_per_carpet_sqft"]
+        rank1 = [x for x in ranking if x["rank"] == 1]
+        self.assertEqual(sorted(x["id"] for x in rank1),
+                         ["PROP-001", "PROP-007", "PROP-013", "PROP-019"])
+        for x in rank1:
+            self.assertEqual(x["value"], 6500.0)
 
     def test_missing_data_warns_on_pref(self):
         props = [P("A", carpet=500), P("B", carpet=600, price=5000000)]

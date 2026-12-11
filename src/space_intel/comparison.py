@@ -105,7 +105,9 @@ def compare(properties, preferences=None):
         raise v.ValidationError("At least two properties are needed to compare.")
 
     warnings = []
-    assumptions = []
+    # Map each distinct assumption text to the ordered list of property IDs
+    # that raised it, so identical assumptions can be collapsed afterwards.
+    assumption_ids = {}
     props = []
     seen = set()
     for i, record in enumerate(properties):
@@ -122,11 +124,20 @@ def compare(properties, preferences=None):
         config = record.get("config")
         for w in prop_warnings:
             warnings.append(f"{pid}: {w}")
-        for a in prop_assumptions:  # collect per-property assumptions, de-duplicated
-            prefixed = f"{pid}: {a}"
-            if prefixed not in assumptions:
-                assumptions.append(prefixed)
+        for a in prop_assumptions:  # group per-property assumptions by text
+            ids = assumption_ids.setdefault(a, [])
+            if pid not in ids:
+                ids.append(pid)
         props.append({"id": pid, "config": config, "metrics": metrics})
+
+    # Collapse assumptions shared by every property into one line; keep
+    # per-property prefixes only where the text is not common to all.
+    assumptions = []
+    for text, ids in assumption_ids.items():
+        if len(ids) == len(props):
+            assumptions.append(f"Applies to all {len(props)} properties: {text}")
+        else:
+            assumptions.extend(f"{pid}: {text}" for pid in ids)
 
     # --- Rankings (one dimension each; like-for-like only) -------------------
     rankings = {
@@ -225,7 +236,7 @@ def compare(properties, preferences=None):
     if applied:
         recommendations.append(
             f"{len(matches)} of {len(props)} properties match all applied "
-            "preferences." if matches else
+            f"preferences: {', '.join(matches)}." if matches else
             "No property matched all applied preferences; see per-criterion lists."
         )
 
@@ -240,8 +251,15 @@ def compare(properties, preferences=None):
         "differences": differences,
         "preferences": {"applied": applied, "matches": matches,
                         "per_criterion": per_criterion},
-        "calculations": {"property_count": len(props),
-                         "pair_count": len(differences)},
+        "calculations": {
+            "property_count": len(props),
+            "pair_count": len(differences),
+            # Additive: the IDs matching all applied preferences (and their
+            # count), mirrored here alongside the counts for easy consumption.
+            # Only present when at least one preference was applied.
+            **({"preference_match_count": len(matches),
+                "preference_matching_ids": list(matches)} if applied else {}),
+        },
         "assumptions": assumptions,
         "warnings": warnings,
         "recommendations": recommendations,
